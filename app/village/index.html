@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webhook Kingdom · Payment journey</title>
+<link rel="stylesheet" href="/village/style.css">
+<header><nav>
+  <strong><svg width="32" height="35" viewBox="0 0 32 35" fill="currentColor" aria-hidden="true"><path d="M2 3h5v5h5V3h8v5h5V3h5v17q-2 8-14 14Q4 28 2 20z"/><path fill="#17231f" d="M9 14h14v3h-2v7h-3v-5a2 2 0 0 0-4 0v5h-3v-7H9z"/></svg>Webhook Kingdom</strong>
+  <button id="live">Live metrics</button><a href="/docs">API docs ↗</a>
+</nav></header>
+<main>
+  <section class="intro"><div><h1>Payment journey</h1>
+    <p>Follow a ₹499 book order through the village. Each agent handles one job.</p></div>
+    <label>Walkthrough<select id="scenario">
+      <option value="flask">GitHub · Flask #6168</option>
+      <option value="capture" selected>Successful payment</option><option value="duplicate">Duplicate message</option>
+      <option value="retry">Temporary failure</option><option value="dead">Three failed attempts</option>
+      <option value="invalid">Invalid signature</option><option value="refund">Payment and refund</option>
+    </select></label>
+  </section>
+  <div class="board">
+    <section class="scene">
+      <div class="map" aria-label="Village agents. Select a building to learn its job.">
+        <img src="/village/map.png" alt="A gate, archive, watermill and castle connected by village roads">
+        <button style="left:14%;top:65%" data-role="0">Gatekeeper</button>
+        <button style="left:38%;top:46%" data-role="1">Archivist</button>
+        <button style="left:60%;top:68%" data-role="2">Worker</button>
+        <button style="left:86%;top:46%" data-role="3">Treasurer</button>
+        <div id="letter" aria-hidden="true">✉</div>
+      </div>
+      <div class="bar">
+        <button id="play" class="gold">▶ &nbsp; Play</button>
+        <button id="back" aria-label="Previous step" title="Previous step">❮</button>
+        <input type="range" id="position" min="0" value="0" max="0" aria-label="Journey step">
+        <button id="next" aria-label="Next step" title="Next step">❯</button>
+        <select id="speed" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option></select>
+      </div>
+      <div class="stats"><div>Messages received<b id="messages">–</b></div><div>Duplicates skipped<b id="duplicates">–</b></div><div>Order status<b id="order">–</b></div></div>
+    </section>
+    <aside>
+      <div class="tabs"><button id="guide" aria-pressed="true">Story</button><button id="details" aria-pressed="false">Engineer view</button></div>
+      <article aria-live="polite"><small id="step">Loading demo…</small><h2 id="title"></h2><p id="story"></p></article>
+      <div id="steps"></div>
+      <div id="inspection" hidden><dl id="fields"></dl><details><summary>Event JSON</summary><pre id="payload"></pre></details></div>
+    </aside>
+  </div>
+  <footer id="source">Guided replay · Sample data in an isolated database. Select any agent to see its role.</footer>
+</main>
+<dialog id="info"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2 id="agent"></h2><p id="job"></p><p id="code"></p>
+</dialog>
+<dialog id="monitor"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <h2>Live metrics</h2><p>Read counts from your running service. Demo replays are excluded.</p>
+  <form id="login"><label>Operator token<input type="password" autocomplete="off" id="token" required></label>
+  <button class="gold">Refresh metrics</button></form><p role="status" id="notice"></p><dl id="counts"></dl>
+</dialog>
+<script src="/village/flask.js"></script>
+<script src="/village/view.js"></script>
+</html>

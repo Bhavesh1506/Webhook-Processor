@@ -8,16 +8,20 @@ import os
 import sqlite3
 from contextlib import asynccontextmanager
 from hmac import compare_digest
+from pathlib import Path
 from threading import Event
 from typing import AsyncIterator, Callable
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.database import initialize, is_busy
 from app.processor import retry_due_events
 from app.repository import EventConflict, dead_letters, insert_event, metrics
 from app.security import is_valid_signature
 from app.validation import PaymentEvent, validate_event
+from app.walkthrough import Scenario, replay
 
 logger = logging.getLogger(__name__)
 MAX_BODY_BYTES = 64 * 1024
@@ -93,6 +97,16 @@ def create_app(
             await task
 
     app = FastAPI(title="Idempotent Payment Webhook Processor", lifespan=lifespan)
+    assets = Path(__file__).with_name("village")
+    app.mount("/village", StaticFiles(directory=assets), name="village")
+
+    @app.get("/", include_in_schema=False)
+    def village() -> FileResponse:
+        return FileResponse(assets / "index.html")
+
+    @app.get("/walkthrough/{scenario}")
+    def walkthrough(scenario: Scenario) -> list[dict[str, object]]:
+        return replay(scenario)
 
     @app.post("/webhook", status_code=202)
     async def webhook(request: Request) -> dict[str, str]:
