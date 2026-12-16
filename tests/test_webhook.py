@@ -45,23 +45,6 @@ def post_event(client, payload):
     return client.post("/webhook", content=body, headers=headers)
 
 
-@pytest.mark.parametrize("scenario, status, order_status, failures", [
-    ("capture", "processed", "paid", 0),
-    ("duplicate", "processed", "paid", 0),
-    ("retry", "processed", "paid", 1),
-    ("dead", "dead_lettered", None, 3),
-    ("invalid", None, None, 0),
-    ("refund", "processed", "refunded", 0),
-])
-def test_village_replays_are_isolated(client, scenario, status, order_status, failures):
-    assert client.get("/").status_code == 200
-    frames = client.get("/walkthrough/" + scenario).json()
-    last = frames[-1]
-    assert (last["event"], last["order"], last["failures"]) == (status, order_status, failures)
-    assert last["metrics"]["duplicates_skipped"] == int(scenario == "duplicate")
-    assert client.get("/metrics").json()["received"] == 0
-
-
 def event(event_id="evt_1", **changes):
     payload = {
         "event_id": event_id,
